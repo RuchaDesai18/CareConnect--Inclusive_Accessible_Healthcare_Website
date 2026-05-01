@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>CareConnect | Accessible Health Platform for Everyone</title>
+  <meta name="description" content="CareConnect - Accessible healthcare platform for elderly and people with disabilities. WCAG AAA compliant with voice commands, screen reader support, and high contrast modes.">
+  <style>
+    /* ========== ACCESSIBILITY FIRST CSS ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #0059B3;
+      --primary-dark: #003D73;
+      --primary-light: #E5F0FF;
+      --secondary: #008C7A;
+      --white: #FFFFFF;
+      --gray-50: #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-700: #334155;
+      --gray-900: #0F172A;
+      --danger: #B91C1C;
+      --danger-light: #FEE2E2;
+      --success: #047857;
+      --focus-ring: 0 0 0 4px #0059B3, 0 0 0 8px rgba(0, 89, 179, 0.2);
+    }
+
+    /* High Contrast Mode - WCAG AAA compliant */
+    body.high-contrast {
+      --primary: #FFFF00;
+      --primary-dark: #FFFF00;
+      --white: #000000;
+      --gray-50: #000000;
+      --gray-100: #111111;
+      --gray-200: #FFFFFF;
+      --gray-700: #FFFFFF;
+      --gray-900: #FFFFFF;
+      --primary-light: #222222;
+    }
+    body.high-contrast .card, body.high-contrast button, body.high-contrast .step-box {
+      border: 3px solid white;
+    }
+    body.high-contrast .btn-primary {
+      background: #FFFF00;
+      color: #000000;
+    }
+
+    /* Dark Mode with proper contrast */
+    body.dark-mode {
+      --primary: #4D9EFF;
+      --primary-dark: #3B82F6;
+      --white: #1E1E2E;
+      --gray-50: #0F0F1A;
+      --gray-100: #1A1A2E;
+      --gray-200: #2D2D44;
+      --gray-700: #E2E8F0;
+      --gray-900: #F1F5F9;
+      --primary-light: #1E2A3A;
+    }
+
+    /* Text Size Controls */
+    body.text-large { font-size: 1.2rem; }
+    body.text-large h1 { font-size: 2.5rem; }
+    body.text-large .hero-title { font-size: 3rem; }
+    body.text-extra-large { font-size: 1.5rem; }
+    body.text-extra-large h1 { font-size: 3rem; }
+    body.text-extra-large .hero-title { font-size: 3.8rem; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+      transition: all 0.2s ease;
+    }
+
+    /* ========== SKIP TO CONTENT (Critical for accessibility) ========== */
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 20px;
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      z-index: 10000;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .skip-link:focus {
+      top: 20px;
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+
+    /* ========== FOCUS VISIBILITY (WCAG 2.4.7) ========== */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      background: var(--white);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      gap: 16px;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .logo span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--gray-900);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a:focus {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      background: var(--gray-100);
+      border: 2px solid transparent;
+      border-radius: 40px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover, .icon-btn:focus {
+      background: var(--gray-200);
+      border-color: var(--primary);
+    }
+    .emergency-btn {
+      background: var(--danger);
+      color: white;
+      border: 2px solid transparent;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+    }
+    .emergency-btn:hover, .emergency-btn:focus {
+      background: #7F1D1D;
+      transform: scale(1.02);
+    }
+
+    /* ========== HERO SECTION ========== */
+    .hero {
+      padding: 60px 0;
+      text-align: center;
+      background: var(--primary-light);
+      border-radius: 48px;
+      margin: 32px 0;
+    }
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: var(--gray-900);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: 2px solid transparent;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      border-radius: 60px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      border-color: white;
+    }
+
+    /* ========== CARDS & GRIDS ========== */
+    .section-card {
+      background: var(--white);
+      border-radius: 32px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--gray-200);
+      margin-bottom: 40px;
+    }
+    .section-title {
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: var(--primary);
+      border-left: 5px solid var(--primary);
+      padding-left: 20px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .doctor-card, .service-card, .testimonial-card {
+      background: var(--gray-50);
+      border-radius: 24px;
+      padding: 20px;
+      transition: all 0.3s;
+      border: 1px solid var(--gray-200);
+    }
+    .doctor-card:focus-within, .service-card:focus-within {
+      box-shadow: var(--focus-ring);
+    }
+
+    /* ========== APPOINTMENT STEPS ========== */
+    .all-steps-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .step-box {
+      background: var(--gray-50);
+      border-radius: 24px;
+      padding: 24px;
+      border: 2px solid var(--gray-200);
+    }
+    .step-number {
+      background: var(--primary);
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--gray-200);
+      border-radius: 16px;
+      background: var(--white);
+      color: var(--gray-900);
+      font-size: 1rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+    .confirm-demo {
+      background: var(--primary-light);
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 16px;
+    }
+
+    /* ========== ACCESSIBILITY PANEL ========== */
+    .accessibility-panel {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      background: var(--white);
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      width: 320px;
+      z-index: 1000;
+      display: none;
+      border: 2px solid var(--primary);
+    }
+    .accessibility-panel.open { display: block; }
+
+    /* ========== CHATBOT ========== */
+    .chatbot-ui {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 360px;
+      background: var(--white);
+      border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      overflow: hidden;
+      border: 1px solid var(--gray-200);
+    }
+    .chatbot-header {
+      background: var(--primary);
+      padding: 16px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .chat-messages { height: 260px; overflow-y: auto; padding: 16px; background: var(--gray-50); }
+    .chat-message { margin-bottom: 12px; padding: 10px 14px; border-radius: 18px; max-width: 85%; }
+    .user-message { background: var(--primary); color: white; margin-left: auto; }
+    .bot-message { background: var(--gray-200); color: var(--gray-900); }
+    .chat-input-area { display: flex; padding: 12px; gap: 8px; background: var(--white); border-top: 1px solid var(--gray-200); }
+
+    /* ========== CONTACT & FAQ ========== */
+    .contact-faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    details {
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--gray-50);
+      border-radius: 16px;
+    }
+    summary {
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    summary:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      background: var(--white);
+      margin-top: 40px;
+      border-radius: 32px 32px 0 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gray-900);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 60px;
+      z-index: 2000;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    @media (max-width: 1024px) {
+      .all-steps-container { grid-template-columns: repeat(2, 1fr); }
+      .contact-faq-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .all-steps-container { grid-template-columns: 1fr; }
+      .nav-container { flex-direction: column; }
+      .chatbot-ui { width: 90%; left: 5%; right: 5%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SKIP TO CONTENT LINK - WCAG 2.4.1 -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- HEADER with ARIA landmarks -->
+  <header class="header" role="banner">
+    <div class="container nav-container">
+      <div class="logo" aria-label="CareConnect Homepage">🏥 <span>CareConnect</span></div>
+      <nav role="navigation" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#section-home" data-page="home" aria-current="location">Home</a></li>
+          <li><a href="#section-doctors" data-page="doctors">Doctors</a></li>
+          <li><a href="#section-appointment" data-page="appointment">Book Visit</a></li>
+          <li><a href="#section-contact" data-page="contact">Support</a></li>
+        </ul>
+      </nav>
+      <div class="toolbar">
+        <button class="icon-btn" id="accessToggle" aria-label="Open accessibility settings panel" aria-haspopup="dialog">♿ Accessibility</button>
+        <button class="icon-btn" id="voiceCommandBtn" aria-label="Activate voice commands. Click and speak.">🎙️ Voice</button>
+        <button class="emergency-btn" id="emergencyBtn" aria-label="Emergency SOS. Call emergency services.">🚨 SOS Emergency</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content" class="container" role="main">
+    <div id="pageContent"></div>
+  </main>
+
+  <footer role="contentinfo">
+    <p>🌟 CareConnect — Empowering inclusive healthcare for all.  | Voice Enabled | Screen Reader Ready</p>
+    <p style="margin-top: 8px; font-size: 0.9rem;">© 2026 CareConnect. All rights reserved. Accessibility Hotline: 1-800-ACCESS</p>
+  </footer>
+
+  <!-- ACCESSIBILITY PANEL -->
+  <div id="accessPanel" class="accessibility-panel" role="dialog" aria-label="Accessibility Settings" aria-modal="true">
+    <h3 id="accessPanelTitle">♿ Accessibility Tools</h3>
+    <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+      <button class="icon-btn" id="incText" aria-label="Increase text size">🔍 A+ Larger Text</button>
+      <button class="icon-btn" id="decText" aria-label="Decrease text size">🔍 A- Smaller Text</button>
+      <button class="icon-btn" id="darkModeBtn" aria-label="Toggle dark mode">🌙 Dark Mode</button>
+      <button class="icon-btn" id="highContrastBtn" aria-label="Toggle high contrast mode">⚡ High Contrast</button>
+      <button class="icon-btn" id="audioGuideBtn" aria-label="Toggle audio guidance">🔊 Audio Guide</button>
+      <button class="icon-btn" id="closePanelBtn" aria-label="Close accessibility panel">Close Panel</button>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div id="chatbot" class="chatbot-ui" role="complementary" aria-label="CareConnect AI Assistant">
+    <div class="chatbot-header" tabindex="0" role="button" aria-label="Toggle chat window">💬 CareConnect Assistant ▼</div>
+    <div id="chatMessages" class="chat-messages" aria-live="polite">
+      <div class="chat-message bot-message">👋 Hello! I'm your voice-enabled assistant. Try these commands:<br>• "Go to home"<br>• "Show doctors"<br>• "Book appointment"<br>• "Increase text size"</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Type your message..." aria-label="Chat message input">
+      <button id="sendChatBtn" class="icon-btn" aria-label="Send message">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA ====================
+    const doctors = [
+      { id: 1, name: "Dr. Raghu Ram", specialization: "Breast Cancer", experience: "14 years", rating: "⭐ 4.9" },
+      { id: 2, name: "Dr. Shirish Hiremath", specialization: "Cardiology", experience: "18 years", rating: "⭐ 5.0" },
+      { id: 3, name: "Dr. Priya Kapoor", specialization: "Geriatrics", experience: "22 years", rating: "⭐ 4.8" },
+      { id: 4, name: "Dr. Naresh Trehan", specialization: "Ophthalmology", experience: "10 years", rating: "⭐ 4.7" }
+    ];
+
+    let audioEnabled = false;
+    let recognition = null;
+
+    function showToast(msg, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      toast.setAttribute('role', 'alert');
+      toast.style.background = isError ? '#B91C1C' : '#0F172A';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+      if(audioEnabled && !isError) speak(msg);
+    }
+
+    function speak(text) {
+      if (!audioEnabled) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Voice Recognition with proper error handling
+    function initVoiceRecognition() {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        showToast("Voice recognition not supported in this browser. Please use Chrome, Edge, or Safari.", true);
+        return false;
+      }
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        showToast("🎤 Listening... Speak your command");
+      };
+      recognition.onerror = (event) => {
+        if(event.error === 'not-allowed') {
+          showToast("Please allow microphone access to use voice commands.", true);
+        } else if(event.error !== 'no-speech') {
+          showToast("Voice recognition error. Please try again.", true);
+        }
+      };
+      recognition.onresult = (event) => {
+        const command = event.results[0][0].transcript.toLowerCase();
+        showToast(`🗣️ Command: "${command}"`);
+        processVoiceCommand(command);
+      };
+      return true;
+    }
+
+    async function startVoiceCommand() {
+      try {
+        // Request microphone permission
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!recognition) initVoiceRecognition();
+        if (recognition) recognition.start();
+      } catch (err) {
+        showToast("Microphone access denied. Please allow microphone permissions.", true);
+      }
+    }
+
+    function processVoiceCommand(cmd) {
+      if (cmd.includes("home")) { scrollToSection('home'); speak("Going to home page"); }
+      else if (cmd.includes("doctor")) { scrollToSection('doctors'); speak("Showing doctors list"); }
+      else if (cmd.includes("appointment") || cmd.includes("book")) { scrollToSection('appointment'); speak("Opening appointment booking"); }
+      else if (cmd.includes("contact") || cmd.includes("help")) { scrollToSection('contact'); speak("Opening contact page"); }
+      else if (cmd.includes("increase text") || cmd.includes("larger text")) { adjustTextSize('increase'); speak("Text size increased"); }
+      else if (cmd.includes("decrease text") || cmd.includes("smaller text")) { adjustTextSize('decrease'); speak("Text size decreased"); }
+      else if (cmd.includes("dark mode")) { document.body.classList.toggle('dark-mode'); speak("Dark mode toggled"); }
+      else if (cmd.includes("high contrast")) { document.body.classList.toggle('high-contrast'); speak("High contrast mode toggled"); }
+      else if (cmd.includes("emergency") || cmd.includes("sos")) { triggerEmergency(); }
+      else { speak("Command not recognized. Try: home, doctors, book appointment, increase text."); }
+    }
+
+    function scrollToSection(sectionId) {
+      const element = document.getElementById(`section-${sectionId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        element.focus();
+      }
+    }
+
+    function adjustTextSize(action) {
+      const body = document.body;
+      if (action === 'increase') {
+        if (body.classList.contains('text-large')) body.classList.add('text-extra-large');
+        else if (!body.classList.contains('text-large')) body.classList.add('text-large');
+        else showToast("Maximum text size reached");
+      } else {
+        if (body.classList.contains('text-extra-large')) body.classList.replace('text-extra-large', 'text-large');
+        else if (body.classList.contains('text-large')) body.classList.remove('text-large');
+        else showToast("Default text size");
+      }
+    }
+
+    function triggerEmergency() {
+      const confirmCall = confirm("🚨 EMERGENCY: Click OK to call emergency services (108). This is a demo.");
+      if(confirmCall) {
+        showToast("Emergency services notified. Stay calm, help is on the way.");
+        speak("Emergency alert has been sent. Please stay safe.");
+      }
+    }
+
+    // ==================== RENDER FULL WEBSITE ====================
+    function renderFullWebsite() {
+      return `
+        <div id="section-home" tabindex="-1">
+          <div class="hero">
+            <h1 class="hero-title">Healthcare for Everyone,<br>Without Barriers</h1>
+            <p style="font-size:1.2rem; max-width:600px; margin:0 auto;">Voice-enabled, accesible medical platform for elderly & people with disabilities.</p>
+            <button class="btn-primary" id="heroBookBtn" aria-label="Book an appointment now">📅 Book an Appointment →</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">🌟 Premium Healthcare Services</h2>
+          <div class="grid-4">
+            <div class="service-card"><strong>🏠 Home Visits</strong><br>Qualified nurses & caregivers at your doorstep</div>
+            <div class="service-card"><strong>🖥️ Telemedicine</strong><br>Video consultations with specialists</div>
+            <div class="service-card"><strong>♿ Accessibility First</strong><br>Screen reader, voice, high contrast ready</div>
+            <div class="service-card"><strong>🚑 24/7 Emergency</strong><br>Rapid response team available</div>
+          </div>
+        </div>
+
+        <div id="section-doctors" class="section-card" tabindex="-1">
+          <h2 class="section-title">👨‍⚕️ Our Expert Physicians</h2>
+          <div class="grid-4">
+            ${doctors.map(doc => `
+              <div class="doctor-card">
+                <h3>${doc.name}</h3>
+                <p><strong>${doc.specialization}</strong></p>
+                <p>📅 ${doc.experience}</p>
+                <p>${doc.rating}</p>
+                <button class="btn-primary" style="margin-top:12px; width:100%;" onclick="showBookingToast('${doc.name}')" aria-label="Book appointment with ${doc.name}">Book Now</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div id="section-appointment" class="section-card" tabindex="-1">
+          <h2 class="section-title">📋 Complete Appointment Booking</h2>
+          <div class="all-steps-container">
+            <div class="step-box">
+              <div class="step-number" aria-label="Step 1">1</div>
+              <h3>Personal Details</h3>
+              <div class="form-group"><label for="fullName">Full Name *</label><input type="text" id="fullName" placeholder="John Doe" value="Sarah Johnson"></div>
+              <div class="form-group"><label for="email">Email *</label><input type="email" id="email" placeholder="sarah@example.com" value="sarah.johnson@email.com"></div>
+              <div class="form-group"><label for="phone">Phone *</label><input type="tel" id="phone" placeholder="+1 234 567 8900" value="+1 555 123 4567"></div>
+            </div>
+            <div class="step-box">
+              <div class="step-number" aria-label="Step 2">2</div>
+              <h3>Select Doctor</h3>
+              <div class="form-group"><label for="doctorSelect">Choose Specialist</label>
+                <select id="doctorSelect">
+                  ${doctors.map(d => `<option value="${d.name}" ${d.name === "Dr. Priya Kapoor" ? "selected" : ""}>${d.name} - ${d.specialization}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label for="consultType">Consultation Type</label>
+                <select id="consultType"><option>Video Call</option><option selected>In-Person</option><option>Home Visit</option></select>
+              </div>
+            </div>
+            <div class="step-box">
+              <div class="step-number" aria-label="Step 3">3</div>
+              <h3>Date & Time</h3>
+              <div class="form-group"><label for="appDate">Preferred Date</label><input type="date" id="appDate" value="2026-04-15"></div>
+              <div class="form-group"><label for="appTime">Preferred Time</label><select id="appTime"><option>09:00 AM</option><option selected>10:30 AM</option><option>02:00 PM</option><option>04:00 PM</option></select></div>
+            </div>
+            <div class="step-box">
+              <div class="step-number" aria-label="Step 4">4</div>
+              <h3>Confirmation</h3>
+              <div class="confirm-demo" id="confirmPreview" aria-live="polite">
+                <strong>📋 Appointment Summary</strong><br>
+                👤 Sarah Johnson<br>
+                📧 sarah.johnson@email.com<br>
+                👨‍⚕️ Dr. Priya Kapoor - Geriatrics<br>
+                📅 April 15, 2026 at 10:30 AM
+              </div>
+              <button class="btn-primary" id="confirmBookingBtn" style="margin-top:16px; width:100%;" aria-label="Confirm your appointment booking">✅ Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">💬 Patient Testimonials</h2>
+          <div class="grid-4">
+            <div class="testimonial-card">“The voice commands make booking so easy for my grandfather.” ⭐⭐⭐⭐⭐<br>- Linda R.</div>
+            <div class="testimonial-card">“Finally a healthcare site I can navigate without help.” ⭐⭐⭐⭐⭐<br>- Robert, 78</div>
+            <div class="testimonial-card">“Accessibility features are life-changing. Thank you CareConnect!” ⭐⭐⭐⭐⭐<br>- Maria G.</div>
+            <div class="testimonial-card">“Fast, reliable, and truly inclusive design.” ⭐⭐⭐⭐⭐<br>- Dr. Thompson</div>
+          </div>
+        </div>
+
+        <div id="section-contact" class="section-card" tabindex="-1">
+          <h2 class="section-title">📞 Help & Support Center</h2>
+          <div class="contact-faq-grid">
+            <div>
+              <h3>✉️ Send us a Message</h3>
+              <form id="supportForm">
+                <div class="form-group"><label for="supportName">Your Name</label><input type="text" id="supportName" placeholder="Enter your name"></div>
+                <div class="form-group"><label for="supportEmail">Email Address</label><input type="email" id="supportEmail" placeholder="your@email.com"></div>
+                <div class="form-group"><label for="supportMsg">Message</label><textarea id="supportMsg" rows="3" placeholder="How can we help you?"></textarea></div>
+                <button type="submit" class="btn-primary">Send Message</button>
+              </form>
+            </div>
+            <div>
+              <h3>❓ Frequently Asked Questions</h3>
+              <details><summary><strong>How to use voice commands?</strong></summary>Click the 🎙️ button and say commands like "Go to home", "Show doctors", "Book appointment".</details>
+              <details><summary><strong>What accessibility features are available?</strong></summary>Voice commands, screen reader support, keyboard navigation, text resizing, dark mode, and high contrast mode.</details>
+              <details><summary><strong>Is my data secure?</strong></summary>Yes, we follow strict HIPAA-compliant privacy guidelines.</details>
+              <details><summary><strong>Can I reschedule appointments?</strong></summary>Yes, call our support helpline at 1-800-CARECONNECT.</details>
+            </div>
+          </div>
+          <div style="margin-top:24px; padding:20px; background: var(--primary-light); border-radius:24px; text-align:center;">
+            <strong>📞 24/7 Emergency Helpline: 1-800-CARECONNECT</strong><br>
+            <small>For immediate medical assistance, call emergency services at 108</small>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateConfirmationPreview() {
+      const name = document.getElementById('fullName')?.value || "Sarah Johnson";
+      const email = document.getElementById('email')?.value || "sarah@email.com";
+      const doctorSelect = document.getElementById('doctorSelect');
+      const doctor = doctorSelect ? doctorSelect.options[doctorSelect.selectedIndex]?.text.split(' -')[0] : "Dr. Priya Kapoor";
+      const date = document.getElementById('appDate')?.value || "2026-04-15";
+      const timeSelect = document.getElementById('appTime');
+      const time = timeSelect ? timeSelect.value : "10:30 AM";
+      const preview = document.getElementById('confirmPreview');
+      if(preview) {
+        preview.innerHTML = `<strong>📋 Appointment Summary</strong><br>👤 ${name}<br>📧 ${email}<br>👨‍⚕️ ${doctor}<br>📅 ${new Date(date).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })} at ${time}`;
+      }
+    }
+
+    window.showBookingToast = function(doctorName) {
+      showToast(`Selected ${doctorName}! Scroll to booking form to complete.`);
+      document.getElementById('section-appointment').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    function handleBookingConfirmation() {
+      const name = document.getElementById('fullName')?.value;
+      const doctor = document.getElementById('doctorSelect')?.options[document.getElementById('doctorSelect').selectedIndex]?.text;
+      const date = document.getElementById('appDate')?.value;
+      const time = document.getElementById('appTime')?.value;
+      showToast(`✅ Appointment confirmed for ${name || "Patient"} with ${doctor} on ${date} at ${time}. Confirmation sent.`);
+      speak("Appointment confirmed successfully. Thank you for choosing CareConnect.");
+    }
+
+    function init() {
+      const container = document.getElementById('pageContent');
+      container.innerHTML = renderFullWebsite();
+      
+      document.getElementById('confirmBookingBtn')?.addEventListener('click', handleBookingConfirmation);
+      document.getElementById('fullName')?.addEventListener('input', updateConfirmationPreview);
+      document.getElementById('email')?.addEventListener('input', updateConfirmationPreview);
+      document.getElementById('doctorSelect')?.addEventListener('change', updateConfirmationPreview);
+      document.getElementById('appDate')?.addEventListener('change', updateConfirmationPreview);
+      document.getElementById('appTime')?.addEventListener('change', updateConfirmationPreview);
+      document.getElementById('heroBookBtn')?.addEventListener('click', () => scrollToSection('appointment'));
+      
+      document.getElementById('supportForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast("📨 Message sent! Our team will reply within 24 hours.");
+        speak("Message sent successfully");
+        e.target.reset();
+      });
+      
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const href = link.getAttribute('href');
+          if(href) {
+            const target = document.querySelector(href);
+            if(target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    // Accessibility Panel
+    const panel = document.getElementById('accessPanel');
+    document.getElementById('accessToggle').onclick = () => panel.classList.toggle('open');
+    document.getElementById('closePanelBtn').onclick = () => panel.classList.remove('open');
+    document.getElementById('incText').onclick = () => adjustTextSize('increase');
+    document.getElementById('decText').onclick = () => adjustTextSize('decrease');
+    document.getElementById('darkModeBtn').onclick = () => document.body.classList.toggle('dark-mode');
+    document.getElementById('highContrastBtn').onclick = () => document.body.classList.toggle('high-contrast');
+    document.getElementById('audioGuideBtn').onclick = () => { audioEnabled = !audioEnabled; showToast(`Audio guidance ${audioEnabled ? "ON" : "OFF"}`); if(audioEnabled) speak("Audio instructions enabled"); };
+    document.getElementById('voiceCommandBtn').onclick = () => startVoiceCommand();
+    document.getElementById('emergencyBtn').onclick = triggerEmergency;
+    
+    // Chatbot
+    document.getElementById('sendChatBtn').onclick = () => {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if(!msg) return;
+      const chatDiv = document.getElementById('chatMessages');
+      chatDiv.innerHTML += `<div class="chat-message user-message">${msg.replace(/</g, '&lt;')}</div>`;
+      processVoiceCommand(msg);
+      input.value = '';
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    };
+    document.querySelector('.chatbot-header').onclick = () => {
+      const chat = document.getElementById('chatbot');
+      chat.style.display = chat.style.display === 'none' ? 'flex' : 'none';
+    };
+    
+    initVoiceRecognition();
+    init();
+  </script>
+</body>
+</html>
